@@ -1,6 +1,6 @@
 {
   "imports": {
     "@hono/hono": "jsr:@hono/hono@^5.0.0",
-    "busboy": "npm:busboy@~1.6.0"
+    "@fastify/busboy": "npm:@fastify/busboy@~3.2.7"
   }
 }

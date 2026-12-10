@@ -1,5 +1,4 @@
-// @deno-types="npm:@types/busboy@~1.5.4"
-import Busboy from 'busboy';
+import Busboy from '@fastify/busboy';
 import { Hono } from '@hono/hono';
 import { createHash } from 'node:crypto';
 import { Readable } from 'node:stream';
@@ -58,14 +57,19 @@ app.post('/upload', async (c) => {
   let firstByte: number | null = null;
   let lastByte: number | null = null;
   try {
-    const parser = Busboy({ headers: { 'content-type': c.req.header('content-type') } });
+    const parser = new Busboy({
+      headers: { 'content-type': c.req.header('content-type') },
+      preservePath: true,
+      // A filename is the discriminator. An octet-stream field can still lack one.
+      isPartAFile: (_name, _type, filename) => filename !== undefined,
+    });
     let found = false;
     let invalid = false;
     await new Promise<void>((resolve, reject) => {
       parser.on('field', (name) => { if (name === 'file') invalid = true; });
-      parser.on('file', (name, stream, info) => {
+      parser.on('file', (name, stream, filename) => {
         stream.on('error', reject);
-        if (name !== 'file' || info.filename === undefined) return stream.resume();
+        if (name !== 'file' || filename === '') return stream.resume();
         if (found) {
           invalid = true;
           return stream.resume();
